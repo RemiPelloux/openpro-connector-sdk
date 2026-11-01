@@ -18,14 +18,14 @@
     ],
     "require": {
         "php": "^8.2",
-        "psr/http-client": "^1.0",
-        "psr/log": "^3.0",
-        "psr/http-factory": "^1.0",
-        "psr/http-message": "^2.0"
+        "psr/http-client": "^1.0.3",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^2.0",
+        "psr/log": "^3.0.2"
     },
     "require-dev": {
-        "phpunit/phpunit": "^11.5",
-        "nyholm/psr7": "^1.8"
+        "nyholm/psr7": "^1.8.2",
+        "phpunit/phpunit": "^11.5.57"
     },
     "autoload": {
         "psr-4": {
@@ -38,5 +38,13 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "secure-http": true,
+        "allow-plugins": {},
+        "audit": {
+            "abandoned": "fail"
+        }
+    }
 }
