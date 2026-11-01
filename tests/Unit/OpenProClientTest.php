@@ -9,6 +9,7 @@ use OpenPro\ConnectorSdk\Client\OpenProClient;
 use OpenPro\ConnectorSdk\Client\OpenProClientOptions;
 use OpenPro\ConnectorSdk\Exceptions\OpenProHttpException;
 use OpenPro\ConnectorSdk\Offer\NormalizedOffer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -72,6 +73,44 @@ final class OpenProClientTest extends TestCase
     {
         $this->expectException(OpenProHttpException::class);
         new OpenProClientOptions('  ');
+    }
+
+    public function test_options_accept_https_and_loopback_http(): void
+    {
+        self::assertSame('https://api.example.com', (new OpenProClientOptions('t', 'https://api.example.com'))->baseUrl);
+        self::assertSame('http://localhost:8000/api', (new OpenProClientOptions('t', 'http://localhost:8000/api'))->baseUrl);
+        self::assertSame('fr-FR', (new OpenProClientOptions('t', language: 'fr-FR'))->language);
+    }
+
+    #[DataProvider('unsafeBaseUrls')]
+    public function test_options_reject_unsafe_base_url(string $baseUrl): void
+    {
+        $this->expectException(OpenProHttpException::class);
+        new OpenProClientOptions('op_live_test', $baseUrl);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unsafeBaseUrls(): array
+    {
+        return [
+            'plaintext remote' => ['http://api.openpro.ai/api'],
+            'no scheme' => ['api.openpro.ai/api'],
+            'credentials' => ['https://user:pass@api.openpro.ai/api'],
+            'query' => ['https://api.openpro.ai/api?x=1'],
+            'other scheme' => ['ftp://api.openpro.ai'],
+        ];
+    }
+
+    public function test_options_reject_header_injection_in_token(): void
+    {
+        $this->expectException(OpenProHttpException::class);
+        new OpenProClientOptions("op_live_test\r\nX-Evil: 1");
+    }
+
+    public function test_options_reject_invalid_language(): void
+    {
+        $this->expectException(OpenProHttpException::class);
+        new OpenProClientOptions('op_live_test', language: "fr\r\nX-Evil: 1");
     }
 
     private function offer(): NormalizedOffer

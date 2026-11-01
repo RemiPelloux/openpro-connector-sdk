@@ -6,6 +6,7 @@ namespace OpenPro\ConnectorSdk\Tests\Unit;
 
 use InvalidArgumentException;
 use OpenPro\ConnectorSdk\Offer\NormalizedOffer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class NormalizedOfferFactoryTest extends TestCase
@@ -44,5 +45,31 @@ final class NormalizedOfferFactoryTest extends TestCase
             'content' => 'Body',
             'location' => 'Lyon',
         ]);
+    }
+
+    #[DataProvider('unsafeSourceUrls')]
+    public function test_from_array_rejects_non_http_source_url(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('source_url');
+
+        NormalizedOffer::fromArray([
+            'external_id' => 'x',
+            'source_url' => $url,
+            'title' => 'Title',
+            'content' => 'Body',
+            'location' => 'Lyon',
+        ]);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unsafeSourceUrls(): array
+    {
+        return [
+            'javascript' => ['javascript:alert(1)'],
+            'data' => ['data:text/html,<script>alert(1)</script>'],
+            'file' => ['file:///etc/passwd'],
+            'relative' => ['/jobs/12'],
+        ];
     }
 }

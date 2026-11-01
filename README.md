@@ -322,7 +322,7 @@ Starter: [`examples/ExampleConnector.php`](examples/ExampleConnector.php). Field
 
 ## 7. NormalizedOffer
 
-Required: `external_id`, `source_url`, `title`, `content`, `location`.
+Required: `external_id`, `source_url`, `title`, `content`, `location`. `source_url` must be an absolute `http(s)` URL.
 
 Also mapped: coordinates, contract, remuneration, schedule, missions, skills, advantages, `metier`, `source`.
 

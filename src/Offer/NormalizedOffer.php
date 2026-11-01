@@ -45,6 +45,7 @@ final readonly class NormalizedOffer
             'content' => $this->content,
             'location' => $this->location,
         ]);
+        self::requireHttpUrl($this->sourceUrl);
     }
 
     /** @param array<string, mixed> $data */
@@ -150,6 +151,17 @@ final readonly class NormalizedOffer
 
         if ($missing !== []) {
             throw new \InvalidArgumentException('Missing required offer fields: '.implode(', ', $missing));
+        }
+    }
+
+    /** Only http(s) links may reach published job posts (blocks javascript:, data:, file:). */
+    private static function requireHttpUrl(string $url): void
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            throw new \InvalidArgumentException('source_url must be an absolute http(s) URL.');
         }
     }
 

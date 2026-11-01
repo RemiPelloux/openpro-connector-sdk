@@ -13,7 +13,7 @@ Public repository: https://github.com/RemiPelloux/openpro-connector-sdk
 | Type | Role |
 | --- | --- |
 | `OpenProClient` | Publish jobs and manage developer API keys |
-| `OpenProClientOptions` | Token, API base URL, `language` |
+| `OpenProClientOptions` | Token, API base URL (HTTPS only; `http://localhost` allowed for dev), `language` (BCP 47) |
 | `Connector` | Contract: `key()`, `manifest()`, `validateConfig()`, `fetchOffers()` |
 | `ConnectorManifest` | Metadata + config schema + capabilities |
 | `ConnectorContext` | Runtime: company/installation ids, config, settings, HTTP client, logger |
@@ -29,7 +29,7 @@ Public repository: https://github.com/RemiPelloux/openpro-connector-sdk
 
 ## NormalizedOffer fields
 
-Required: `external_id`, `source_url`, `title`, `content`, `location`.
+Required: `external_id`, `source_url`, `title`, `content`, `location`. `source_url` must be an absolute `http(s)` URL.
 
 Also mapped: coordinates, contract, remuneration, schedule arrays, missions, skills, advantages, `metier`, `source`.
 
